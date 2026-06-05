@@ -54,3 +54,24 @@ def policy_evaluation(policy, gamma, iterations):
         delta_list.append(get_delta(grid, grid_buffer))
         grid = grid_buffer.copy()
     return grid, delta_list[-1] < 0.05
+
+def compute_V_infinity_norm(V_grid1, V_grid2):
+    return np.max(np.abs(np.asarray(V_grid1)-np.asarray(V_grid2)))
+
+def apply_bellman_backup(V_grid, gamma):
+    V_new = np.zeros((4, 4))
+    for row in range(4):
+        for col in range(4):
+            if row == 3 and col == 3:
+                break
+            neighbors = [
+                (max(row - 1, 0), col),     # up
+                (min(row + 1, 3), col),     # down
+                (row, max(col - 1, 0)),     # left
+                (row, min(col + 1, 3)),     # right
+            ]
+            V_new[row][col] = max(
+                reward_at_pos(nr, nc) + gamma * V_grid[nr][nc]
+                for nr, nc in neighbors
+            )
+    return V_new
