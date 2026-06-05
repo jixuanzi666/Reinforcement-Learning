@@ -6,6 +6,24 @@ def reward_at_pos(row, col):
     else:
         return -1
     
+def V_to_Q(V_grid, gamma):
+    Q_grid = np.zeros((4, 4, 4))
+    V_grid[3][3] = 0
+    for row in range(4):
+        for col in range(4):
+            if row == 3 and col == 3:
+                break
+            up = max(row - 1, 0)
+            down = min(row + 1, 3)
+            left = max(col - 1, 0)
+            right = min(col + 1, 3)
+            Q_grid[row][col][0] = reward_at_pos(up, col) + gamma * V_grid[up][col]
+            Q_grid[row][col][1] = reward_at_pos(down, col) + gamma * V_grid[down][col]
+            Q_grid[row][col][2] = reward_at_pos(row, left) + gamma * V_grid[row][left]
+            Q_grid[row][col][3] = reward_at_pos(row, right) + gamma * V_grid[row][right]
+    return Q_grid
+    
+    
 def get_delta(grid_old, grid_new):
     max_delta = 0
     for row in range(4):
